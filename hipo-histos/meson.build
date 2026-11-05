@@ -17,6 +17,7 @@ if root_config.found()
             'htcc/histos.cc',
             'ltcc/histos.cc',
             'pcal/histos.cc',
+            'rich/histos.cc',
             'histos_compare.cc',
             'hipo-histos.cc',
             'subsystems.cc',

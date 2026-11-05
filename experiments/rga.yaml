@@ -4,6 +4,11 @@ log_every: 100-0
 sql: gemc.sqlite
 
 gsystem:
+  - name: rich
+    factory: sqlite
+    digitization: rich
+  - name: rich_cad
+    factory: sqlite
   - name: magnets
     factory: sqlite
   - name: ft

@@ -21,9 +21,7 @@ perl scripts interpolate them verbatim.
 import math
 from pathlib import Path
 
-import yaml
-
-from pygemc import GVolume
+from pygemc import GVolume, build_cad as publish_cad
 
 from ltcc_parameters import load_parameters
 
@@ -675,16 +673,7 @@ def build_shields(configuration, pars, presence):
 def build_cad(configuration):
     """Publish CAD sources and their copies through the same configuration as native geometry."""
     cad_yaml = Path(__file__).resolve().parent / "stls" / "cad__default.yaml"
-    document = yaml.safe_load(cad_yaml.read_text())
-    for entry in document["volumes"]:
-        fields = {**document["defaults"], **entry}
-        volume = GVolume(fields.pop("name"))
-        volume.solid = "CAD"
-        volume.parameters = f"{document['cad_dir']}/{volume.name}.{document['extension']}, 1"
-        volume.rotations = [fields.pop("rotation")]
-        for field, value in fields.items():
-            setattr(volume, field, value)
-        volume.publish_passive(configuration)
+    publish_cad(configuration, cad_yaml, passive=True)
     build_cad_copies(configuration)
 
 

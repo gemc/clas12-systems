@@ -5,9 +5,8 @@ in rghline.pl and the older, uncalled torus/tungsten builders remain disabled.
 """
 
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
-from pygemc import GVolume
+from pygemc import GVolume, build_cad as publish_cad
 
 from beamline_parameters import (
     DOWNSTREAM_PLANES, DOWNSTREAM_RADII, MEDIUM_START, PIPE_FIRST_STEP,
@@ -202,15 +201,4 @@ def build_cad(configuration, transverse=False):
     else:
         placements = directory / "cad" / f"cad_{configuration.variation}.gxml"
         mesh_directory = "stls"
-    for row in ET.parse(placements).getroot().findall("volume"):
-        name = row.attrib["name"]
-        volume = GVolume(name)
-        volume.mother = row.get("mother", "root")
-        volume.material = row.attrib["material"]
-        volume.color = row.attrib["color"]
-        volume.position = ", ".join(row.get("position", "0*mm 0*mm 0*mm").split())
-        volume.rotations = [", ".join(row.get("rotation", "0*deg 0*deg 0*deg").split())]
-        volume.style = 1
-        volume.solid = "CAD"
-        volume.parameters = f"{mesh_directory}/{name}.stl, 1"
-        volume.publish_passive(configuration)
+    publish_cad(configuration, placements, cad_dir=mesh_directory, passive=True)

@@ -65,15 +65,13 @@ if clas12_sanitize != 'none'
     add_project_link_arguments(clas12_sanitize_arg, language : 'cpp')
 endif
 
-# coatjava — install automatically on first configure if not present.
+# Validate the installed JAR, not just a directory left by an interrupted build.
 # CI installs Java, git-lfs, and jq before this point.
 coatjava_dir = meson.project_source_root() / 'geometry_src' / 'coatjava'
-if not fs.is_dir(coatjava_dir)
-    run_command(
-        meson.project_source_root() / 'geometry_src' / 'install_coatjava.sh',
-        '-l', check : true,
-    )
-endif
+run_command(
+    meson.project_source_root() / 'geometry_src' / 'install_coatjava.sh',
+    '-l', check : true,
+)
 
 coatjava_classpath = ':'.join([
     coatjava_dir / 'lib' / 'clas' / '*',
@@ -100,6 +98,14 @@ pygemc_sub = subproject('pygemc')
 venv_bin   = pygemc_sub.get_variable('venv_bin')
 python_exe = pygemc_sub.get_variable('python_exe')
 
+test(
+    'coatjava_installer', python_exe,
+    args : files('ci/test_install_coatjava.py'),
+    suite : 'clas12',
+    timeout : 30,
+    env : test_env,
+)
+
 # pygemc registers its own install hook, including when GEMC is already installed.
 
 # Register geometry_src/ in the venv via a .pth file so every detector script
@@ -112,6 +118,7 @@ run_command(
     meson.project_source_root() / 'geometry_src',
     check : true,
 )
+meson.add_install_script(python_exe, files('meson/install_geometry_path.py'))
 
 sql_db = meson.project_build_root() / 'clas12.db'
 
@@ -136,6 +143,7 @@ clas12_systems = [
     'ltcc',
     'magnets',
     'pcal',
+    'rich',
 ]
 geometry_test_timeout = 600
 

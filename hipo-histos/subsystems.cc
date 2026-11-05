@@ -7,6 +7,7 @@
 #include "htcc/histos.h"
 #include "ltcc/histos.h"
 #include "pcal/histos.h"
+#include "rich/histos.h"
 
 #include <stdexcept>
 
@@ -34,11 +35,12 @@ std::unique_ptr<Subsystem> make_subsystem(const std::string &name)
         return std::make_unique<PCALSubsystem>();
     }
 
+    if (name == "rich") return std::make_unique<RICHSubsystem>();
     throw std::runtime_error("Unsupported subsystem '" + name +
-                             "'. Currently supported: dc, ec, ft, ftof, htcc, ltcc, pcal.");
+                             "'. Currently supported: dc, ec, ft, ftof, htcc, ltcc, pcal, rich.");
 }
 
 std::vector<std::string> supported_subsystems()
 {
-    return {"dc", "ec", "ft", "ftof", "htcc", "ltcc", "pcal"};
+    return {"dc", "ec", "ft", "ftof", "htcc", "ltcc", "pcal", "rich"};
 }

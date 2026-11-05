@@ -7,6 +7,9 @@ input, the second input, and the signed normalized bin difference `2*(N1-N2)/(N1
 
 Current subsystem support:
 
+- RICH (upcoming in the next release): leading/trailing TDC spectra in sectors 1 and 4, tile/channel
+  occupancy, edge multiplicity, and true hit time/position, using `RICH::tdc` and `MC::True`.
+
 - `dc`: reads `MC::True` and `DC::tdc`; writes a 3x3 summary PNG with occupancy, r-vs-z, and z-vertex rows
   across region columns R1, R2, and R3. It also writes the ROOT histograms, a TDC PNG with sector columns and
   region rows, a layer-wire occupancy map, and a comparison TDC PNG when comparing two files.
@@ -70,6 +73,12 @@ This keeps equal bins at 0 and bounds one-sided bins at +/-2. The 1D ROOT histog
 uncertainties for the written ROOT file and PNG plots. DC z-vertex and occupancy-summary errors are computed
 from event-to-event fluctuations, not from individual hit counting errors, because hits in the same simulated
 event are correlated.
+
+Upcoming in the next release: HIPO reference provenance records the actual Geant4 runtime version. CI and
+the local comparison script warn on different or unknown versions. Use matching Geant4 builds, production
+cuts, and primary distributions when evaluating a detector port. RICH's initial timing discrepancy came
+from comparing Geant4 11.4.2 with a development build. Its per-photon spectra also contain correlations
+within each primary event; the generic integral significance does not account for those correlations.
 
 For DC z-vertex and occupancy summaries, each simulated event first contributes an event-local bin total. The
 z-vertex content is the raw number of simulated events in each z bin; comparison plots and diagnostics divide by

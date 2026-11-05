@@ -9,9 +9,8 @@ import math
 import sys
 from pathlib import Path
 import re
-import xml.etree.ElementTree as ET
 
-from pygemc import GVolume
+from pygemc import GVolume, build_cad as publish_cad
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from clas12_common import gemc2_fstr
@@ -30,19 +29,7 @@ DDVCS_SHIELD_Z_ALLOWANCE = 8.0
 def build_cad(configuration):
     """Two region-1 source STLs, each reused with five passive sector copies."""
     placements = Path(__file__).resolve().parent / "cad" / "cad_default.gxml"
-    for row in ET.parse(placements).getroot().findall("volume"):
-        volume = GVolume(row.attrib["name"])
-        volume.material = row.attrib["material"]
-        volume.color = row.attrib["color"]
-        volume.style = 1
-        volume.position = ", ".join(row.attrib["position"].split())
-        volume.rotations = [", ".join(row.attrib["rotation"].split())]
-        if row.get("copyOf"):
-            volume.copyOf = row.attrib["copyOf"]
-        else:
-            volume.solid = "CAD"
-            volume.parameters = f"cad/{volume.name}.stl, 1"
-        volume.publish_passive(configuration)
+    publish_cad(configuration, placements, cad_dir="cad", passive=True)
 
 
 def build_dc(configuration):

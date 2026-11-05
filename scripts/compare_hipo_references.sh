@@ -17,7 +17,7 @@
 # Usage:
 #   scripts/compare_hipo_references.sh <detector> [options]
 #
-#   <detector>                  one of: dc ec ft ftof ltcc pcal
+#   <detector>                  one of: dc ec ft ftof htcc ltcc pcal rich
 #
 # Options:
 #   --variant <field|nofield|both>   which reference variant(s) to compare (default: both)
@@ -40,7 +40,7 @@ REFERENCE_REPO="gemc/clas12Tags"
 REFERENCE_TAG="histo-reference"
 GEMC3_REPO="gemc/clas12-systems"
 GEMC3_TAG="histo-gemc3"
-SUPPORTED_SYSTEMS=(dc ec ft ftof ltcc pcal)
+SUPPORTED_SYSTEMS=(dc ec ft ftof htcc ltcc pcal rich)
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -146,6 +146,13 @@ for v in "${variants[@]}"; do
   download "$GEMC3_REPO"     "$GEMC3_TAG"     "${system}_gemc3${suffix}.hipo"         "$gemc3_hipo"
   download "$GEMC3_REPO"     "$GEMC3_TAG"     "${system}_gemc3.txt" \
     "$out_dir/${system}_gemc3.txt" || true
+
+  reference_g4="$(sed -n 's/^geant4: //p' "$out_dir/${system}_reference${suffix}.txt" 2>/dev/null || true)"
+  runtime_g4="$(sed -n 's/^geant4: //p' "$out_dir/${system}_gemc3.txt" 2>/dev/null || true)"
+  echo "  Geant4: reference=${reference_g4:-unknown}, GEMC3=${runtime_g4:-unknown}"
+  if [[ -z "$reference_g4" || -z "$runtime_g4" || "$reference_g4" != "$runtime_g4" ]]; then
+    echo "WARNING: Geant4 versions differ or are unknown; this is not a controlled port comparison." >&2
+  fi
 
   compare_dir="$out_dir/compare_${v}"
   mkdir -p "$compare_dir/plots"

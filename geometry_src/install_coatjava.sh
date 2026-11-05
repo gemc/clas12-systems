@@ -83,14 +83,21 @@ existing_artifacts=(
 	"$script_dir"/vecmath*.jar
 )
 
-if [[ -d "$install_dir" || -d "$src_dir" || ${#existing_artifacts[@]} -gt 0 ]]; then
+installed_jars=("$install_dir"/lib/clas/coat-libs*.jar)
+
+if [[ -e "$install_dir" || -L "$install_dir" || -d "$src_dir" || ${#existing_artifacts[@]} -gt 0 ]]; then
 	if [[ $reset_install == "yes" ]]; then
 		echo "Resetting existing coatjava installation in $script_dir"
-		rm -rf "$install_dir" "$src_dir" "${existing_artifacts[@]}"
-	else
+		# Bash 3.2 treats an empty array expansion as unset under set -u.
+		rm -rf "$install_dir" "$src_dir" ${existing_artifacts[@]+"${existing_artifacts[@]}"}
+	elif [[ ${#installed_jars[@]} -gt 0 ]]; then
 		echo "Coatjava is already installed in $script_dir."
 		echo "Use -r to reset the current installation before installing again."
 		exit 0
+	else
+		echo "Error: incomplete Coatjava installation in $script_dir; no installed coat-libs JAR found." >&2
+		echo "Inspect $log_file, then use -r to reset and retry." >&2
+		exit 1
 	fi
 fi
 
@@ -139,15 +146,32 @@ if [[ $USEDEVEL == "yes" ]]; then
 	echo
 	git -c advice.detachedHead=false clone "$githubRepo" "$src_dir"
 else
-	git -c advice.detachedHead=false clone -b "$COATJAVA_TAG" --recurse-submodules --shallow-submodules --depth 1 "$githubRepo" "$src_dir"
+	git -c advice.detachedHead=false clone -b "$COATJAVA_TAG" --recurse-submodules \
+		--shallow-submodules --depth 1 "$githubRepo" "$src_dir"
 fi
 
 cd "$src_dir"
+# JDK 23+ can validate TLS using macOS system roots. Preserve explicit Java trust settings.
+if [[ $(uname -s) == "Darwin" &&
+	"${MAVEN_OPTS-} ${JAVA_TOOL_OPTIONS-} ${JDK_JAVA_OPTIONS-}" != *-Djavax.net.ssl.trustStore* ]] &&
+	! grep -q -- '-Djavax.net.ssl.trustStore' .mvn/jvm.config 2>/dev/null; then
+	java_major="$(mvn -version 2>/dev/null | sed -n 's/^Java version: \([0-9][0-9]*\).*/\1/p' || true)"
+	if [[ $java_major =~ ^[0-9]+$ && $java_major -ge 23 ]]; then
+		export MAVEN_OPTS="${MAVEN_OPTS:+$MAVEN_OPTS }-Djavax.net.ssl.trustStoreType=KeychainStore-ROOT"
+		export MAVEN_OPTS="$MAVEN_OPTS -Djavax.net.ssl.trustStore=NONE"
+		echo "Using macOS system root certificates for Maven." | tee -a "$log_file"
+	fi
+fi
 parallel="-T1"
 echo "Running coatjava build with options: --lfs --no-progress --nomaps $parallel" | tee -a "$log_file"
 if ! ./build-coatjava.sh --lfs --no-progress --nomaps "$parallel" >> "$log_file" 2>&1; then
 	echo "Error: coatjava build failed. Log:"
 	cat "$log_file"
+	exit 1
+fi
+built_jars=(coatjava/lib/clas/coat-libs*.jar)
+if [[ ${#built_jars[@]} -eq 0 ]]; then
+	echo "Error: coatjava build produced no coat-libs JAR. See $log_file." >&2
 	exit 1
 fi
 cp coatjava/lib/clas/* "$script_dir"

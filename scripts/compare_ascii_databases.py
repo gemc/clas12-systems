@@ -401,8 +401,7 @@ def new_material_record(row: list[str]) -> dict[str, str]:
     components = normalize_material_field(row[2])
     ncomponents = normalize_field(str(len(components.split()) // 2))
 
-    # pygemc has no mie scattering fields; they compare as unset so any
-    # reference material carrying non-default mie values is reported.
+    # Optional Mie fields follow the legacy 18-column pygemc material row.
     return {
         "name": normalize_field(row[0]),
         "description": normalize_field(row[3]),
@@ -423,10 +422,10 @@ def new_material_record(row: list[str]) -> dict[str, str]:
         "yieldratio": normalize_material_value(row[15]),
         "rayleigh": normalize_material_value(row[17]),
         "birksConstant": normalize_material_value(row[16]),
-        "mie": "",
-        "mieforward": "",
-        "miebackward": "",
-        "mieratio": "",
+        "mie": normalize_material_value(row[18]) if len(row) > 18 else "",
+        "mieforward": normalize_material_value(row[19]) if len(row) > 19 else "",
+        "miebackward": normalize_material_value(row[20]) if len(row) > 20 else "",
+        "mieratio": normalize_material_value(row[21]) if len(row) > 21 else "",
     }
 
 
@@ -676,10 +675,39 @@ def compare_system(system: str, args: argparse.Namespace, output_dir: Path) -> t
         section_ok, section_messages = compare_section(system, section, generated_dir, reference_dir)
         messages.extend(section_messages)
         ok = ok and section_ok
-    if system in ("beamline", "magnets", "dc"):
+    if system in ("beamline", "magnets", "dc", "rich"):
         cad_ok, cad_messages = compare_cad(generated_dir, reference_dir, system)
         messages.extend(cad_messages)
         ok = ok and cad_ok
+    if system == "rich":
+        mirrors_ok, mirror_messages = compare_rich_mirrors(generated_dir, reference_dir)
+        messages.extend(mirror_messages)
+        ok = ok and mirrors_ok
+    return ok, messages
+
+
+def compare_rich_mirrors(generated_dir: Path, reference_dir: Path) -> tuple[bool, list[str]]:
+    """Check every RICH skin property in both native and CAD systems against GEMC2."""
+    fields = ("type", "finish", "model", "border", "material", "energy", "rindex", "reflectivity",
+              "efficiency", "specularlobe", "specularspike", "backscatter", "sigmaAlpha")
+
+    def records(path, source):
+        result = {}
+        for row in parse_pipe_rows(path):
+            values = row[2:14] + [row[14 if source else 15]]
+            result[row[0]] = dict(zip(fields, map(normalize_material_value, values)))
+        return result
+
+    messages, ok = [], True
+    for variation, reference in variation_files(reference_dir, "rich", "mirrors").items():
+        expected = records(reference, True)
+        for system in ("rich", "rich_cad"):
+            actual = records(generated_dir / f"{system}__mirrors_{variation}.txt", False)
+            differences = semantic_differences(actual, expected, fields, "optical surface")
+            label = f"rich/{system}_mirrors_{variation}"
+            messages.append(f"{label}: differs\n" + "\n".join(differences) if differences else
+                            f"{label}: ok ({len(actual)} optical surfaces)")
+            ok = ok and not differences
     return ok, messages
 
 
@@ -729,7 +757,8 @@ def compare_cad(generated_dir: Path, reference_dir: Path, system: str) -> tuple[
                 "position": normalize_field(volume.get("position", "0*mm 0*mm 0*mm")),
                 "rotation": normalize_field(volume.get("rotation", "0*deg 0*deg 0*deg")),
                 "dimensions": normalize_field(f"{mesh_directory}/{name}.stl, 1"),
-                "material": volume.attrib["material"], "digitization": "", "identifier": "",
+                "material": normalize_material_name(volume.attrib["material"]),
+                "digitization": volume.get("sensitivity", ""), "identifier": "",
                 "placement": "passive", "color": volume.attrib["color"].lower(), "visible": "1", "style": "1",
             }
             if volume.get("copyOf"):

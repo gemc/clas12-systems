@@ -1,0 +1,520 @@
+{
+  "date": "2026-10-29",
+  "gemc2_source_commit": "d80e72f5fedb3f134e849efc14c50459dfb58c80",
+  "native_and_cad_geometry_materials_and_surfaces": "passed all three configurations",
+  "stls": {
+    "count": 228,
+    "facets": 34964,
+    "byte_identical_to_gemc2": true,
+    "optimized": false
+  },
+  "events_per_engine_per_variant": 20000,
+  "histogram_comparisons": {
+    "field": [
+      {
+        "histogram": "rich_s1_trailing",
+        "passed": true,
+        "chi2_ndf": 1.46685,
+        "relative_integral_difference": 0.037828
+      },
+      {
+        "histogram": "rich_s1_leading",
+        "passed": true,
+        "chi2_ndf": 2.92805,
+        "relative_integral_difference": 0.0377519
+      },
+      {
+        "histogram": "rich_s4_trailing",
+        "passed": true,
+        "chi2_ndf": 1.20716,
+        "relative_integral_difference": 0.0184562
+      },
+      {
+        "histogram": "rich_s4_leading",
+        "passed": true,
+        "chi2_ndf": 1.90411,
+        "relative_integral_difference": 0.0186287
+      },
+      {
+        "histogram": "rich_s1_multiplicity",
+        "passed": true,
+        "chi2_ndf": 0.271294,
+        "relative_integral_difference": 0.0
+      },
+      {
+        "histogram": "rich_s4_multiplicity",
+        "passed": true,
+        "chi2_ndf": 0.291184,
+        "relative_integral_difference": 0.0
+      },
+      {
+        "histogram": "rich_true_time",
+        "passed": false,
+        "chi2_ndf": 29.0565,
+        "relative_integral_difference": 0.0254987
+      },
+      {
+        "histogram": "rich_s1_occupancy",
+        "passed": true,
+        "chi2_ndf": 1.29692,
+        "relative_integral_difference": 0.03779
+      },
+      {
+        "histogram": "rich_s4_occupancy",
+        "passed": true,
+        "chi2_ndf": 1.26059,
+        "relative_integral_difference": 0.0185424
+      },
+      {
+        "histogram": "rich_xy",
+        "passed": true,
+        "chi2_ndf": 0.0872179,
+        "relative_integral_difference": 0.0264308
+      }
+    ],
+    "nofield": [
+      {
+        "histogram": "rich_s1_trailing",
+        "passed": true,
+        "chi2_ndf": 0.609866,
+        "relative_integral_difference": 0.00607002
+      },
+      {
+        "histogram": "rich_s1_leading",
+        "passed": true,
+        "chi2_ndf": 2.0342,
+        "relative_integral_difference": 0.00641975
+      },
+      {
+        "histogram": "rich_s4_trailing",
+        "passed": false,
+        "chi2_ndf": 0.978291,
+        "relative_integral_difference": 0.0649654
+      },
+      {
+        "histogram": "rich_s4_leading",
+        "passed": false,
+        "chi2_ndf": 1.96833,
+        "relative_integral_difference": 0.0650791
+      },
+      {
+        "histogram": "rich_s1_multiplicity",
+        "passed": true,
+        "chi2_ndf": 0.235296,
+        "relative_integral_difference": 0.0
+      },
+      {
+        "histogram": "rich_s4_multiplicity",
+        "passed": true,
+        "chi2_ndf": 0.345156,
+        "relative_integral_difference": 0.0
+      },
+      {
+        "histogram": "rich_true_time",
+        "passed": false,
+        "chi2_ndf": 26.7703,
+        "relative_integral_difference": 0.0293051
+      },
+      {
+        "histogram": "rich_s1_occupancy",
+        "passed": true,
+        "chi2_ndf": 1.16632,
+        "relative_integral_difference": 0.00624493
+      },
+      {
+        "histogram": "rich_s4_occupancy",
+        "passed": false,
+        "chi2_ndf": 1.14423,
+        "relative_integral_difference": 0.0650223
+      },
+      {
+        "histogram": "rich_xy",
+        "passed": true,
+        "chi2_ndf": 0.0625154,
+        "relative_integral_difference": 0.0293051
+      }
+    ]
+  },
+  "runs": [
+    11,
+    3029,
+    16000
+  ],
+  "regressions": {
+    "pygemc_tests_passed": 75,
+    "readout_test": "passed",
+    "legacy_and_mie_material_test": "passed"
+  },
+  "histogram_comparisons_context": {
+    "geant4_gemc2": "geant4-11-04-patch-02",
+    "geant4_gemc3": "geant4-11-04-ref-09",
+    "controlled_physics_comparison": false
+  },
+  "discrepancy_investigation": {
+    "date": "2026-10-29",
+    "conclusion": "Geant4 changes timing; primary sampling and correlated photons explain yield flags.",
+    "geometry_materials_surfaces_digitization_and_stls_unchanged_in_version_control_test": true,
+    "events_per_sample": 20000,
+    "seed": 12345,
+    "initial_production_cuts": {
+      "gemc2_mm": 10,
+      "gemc3": "Geant4 default, not explicitly set"
+    },
+    "final_control_production_cut_mm": 10,
+    "direct_photon_timing": {
+      "selection": "MC::True detector 18, nsteps=1, avgT<24 ns, no field",
+      "residual_definition": "avgT - (|emission vertex| + |detection position - emission vertex|)/c",
+      "median_residual_ns": {
+        "gemc2_geant4_11_4_2": 0.21031916853592847,
+        "gemc3_geant4_ref09": 0.0053777919928670315,
+        "gemc3_geant4_11_4_2": 0.20961255491394581
+      }
+    },
+    "yield_sampling_control": {
+      "sector": 4,
+      "field": false,
+      "gemc2_edges": 29325,
+      "gemc3_initial_edges": 31251,
+      "gemc3_replayed_primary_edges": 29538,
+      "initial_difference_event_sigma": 1.261888,
+      "replay_precision": "GEMC2 HIPO float primary momenta replayed through LUND; agreement within 6e-6 GeV",
+      "same_seed_is_not_same_primary_events": true
+    },
+    "statistics": {
+      "independent_units": "primary events, not photon hits",
+      "yield_standard_error": "sample_stddev(edges_per_event) / sqrt(N)",
+      "timing_bins": "100 one-ns bins over [0, 100); underflow and overflow excluded",
+      "timing_covariance": "N * (sample_cov(GEMC2 event bin counts) + sample_cov(GEMC3 event bin counts))",
+      "timing_test": "difference.T * covariance_pseudoinverse * difference / retained_rank",
+      "covariance_eigenvalue_threshold_relative": 1e-06,
+      "time_mean_standard_error": "stddev(sum_t - mean_t*count) / sqrt(N) / mean(count), per event",
+      "generic_histogram_diagnostics": "unchanged; do not include inter-photon bin covariance"
+    },
+    "controlled_samples": {
+      "matched-field": {
+        "geant4": "geant4-11-04-patch-02",
+        "production_cut_mm": null,
+        "primaries": "GEMC3 electron gun",
+        "results": {
+          "n": 20000,
+          "tdc_rows": 71150,
+          "mean_true_time": 27.351536830634295,
+          "residual_quantiles": [
+            0.2825158958474425,
+            0.3999094794886737,
+            3.1542923542737284,
+            9.030065754775034
+          ],
+          "sector1": {
+            "rows": 35004,
+            "mean": 1.7502,
+            "stderr": 0.06022878359487816
+          },
+          "sector4": {
+            "rows": 36146,
+            "mean": 1.8073,
+            "stderr": 0.06254217706232798
+          }
+        },
+        "event_statistics_vs_gemc2": {
+          "mean_time_difference_ns": -0.054314392580021575,
+          "mean_time_sigma": -0.24111863090226957,
+          "event_bin_chi2_ndf": 1.4485954292621994,
+          "event_covariance_chi2_ndf": 1.238362337557954,
+          "covariance_ndf": 60,
+          "sector_yield_sigma": {
+            "1": -1.9796386869121445,
+            "4": -0.12136718965197718
+          }
+        }
+      },
+      "matched-nofield": {
+        "geant4": "geant4-11-04-patch-02",
+        "production_cut_mm": null,
+        "primaries": "GEMC3 electron gun",
+        "results": {
+          "n": 20000,
+          "tdc_rows": 61656,
+          "mean_true_time": 27.516333773098484,
+          "residual_quantiles": [
+            0.3065146942833543,
+            0.3849112155318366,
+            6.390270919734945,
+            9.529991741518675
+          ],
+          "sector1": {
+            "rows": 31092,
+            "mean": 1.5546,
+            "stderr": 0.0546975368095004
+          },
+          "sector4": {
+            "rows": 30564,
+            "mean": 1.5282,
+            "stderr": 0.054622975216213496
+          }
+        },
+        "event_statistics_vs_gemc2": {
+          "mean_time_difference_ns": -0.028151813056314978,
+          "mean_time_sigma": -0.21926392158467023,
+          "event_bin_chi2_ndf": 0.8956092508856681,
+          "event_covariance_chi2_ndf": 0.9020989285531458,
+          "covariance_ndf": 51,
+          "sector_yield_sigma": {
+            "1": -0.06387212191004185,
+            "4": 0.8143601891077289
+          }
+        }
+      },
+      "matched-replay-cut10": {
+        "geant4": "geant4-11-04-patch-02",
+        "production_cut_mm": 10,
+        "primaries": "GEMC2 HIPO replay",
+        "results": {
+          "n": 20000,
+          "tdc_rows": 60237,
+          "mean_true_time": 27.578805544172187,
+          "residual_quantiles": [
+            0.3096858829707785,
+            0.38734398382856483,
+            6.444484102660564,
+            9.640861569057552
+          ],
+          "sector1": {
+            "rows": 30797,
+            "mean": 1.53985,
+            "stderr": 0.05516205889478814
+          },
+          "sector4": {
+            "rows": 29440,
+            "mean": 1.472,
+            "stderr": 0.05313592919436497
+          }
+        },
+        "event_statistics_vs_gemc2": {
+          "mean_time_difference_ns": 0.03431995801738452,
+          "mean_time_sigma": 0.26459331595855917,
+          "event_bin_chi2_ndf": 0.6191944896617316,
+          "event_covariance_chi2_ndf": 0.6613769856590782,
+          "covariance_ndf": 50,
+          "sector_yield_sigma": {
+            "1": -0.25125087488707737,
+            "4": 0.07665504880753822
+          }
+        }
+      },
+      "matched-cut10-field": {
+        "geant4": "geant4-11-04-patch-02",
+        "production_cut_mm": 10,
+        "primaries": "GEMC3 electron gun",
+        "results": {
+          "n": 20000,
+          "tdc_rows": 72175,
+          "mean_true_time": 27.103050211540978,
+          "residual_quantiles": [
+            0.27770964277063115,
+            0.40055191597154405,
+            3.7391035951882046,
+            9.070720461704083
+          ],
+          "sector1": {
+            "rows": 36439,
+            "mean": 1.82195,
+            "stderr": 0.0629981416247131
+          },
+          "sector4": {
+            "rows": 35736,
+            "mean": 1.7868,
+            "stderr": 0.06159656642094381
+          }
+        },
+        "event_statistics_vs_gemc2": {
+          "mean_time_difference_ns": -0.3028010116733384,
+          "mean_time_sigma": -1.8956969381755457,
+          "event_bin_chi2_ndf": 1.0926395894489793,
+          "event_covariance_chi2_ndf": 1.0234486759718167,
+          "covariance_ndf": 57,
+          "sector_yield_sigma": {
+            "1": -1.1367422684301722,
+            "4": -0.35659614145437313
+          }
+        }
+      },
+      "matched-cut10-nofield": {
+        "geant4": "geant4-11-04-patch-02",
+        "production_cut_mm": 10,
+        "primaries": "GEMC3 electron gun",
+        "results": {
+          "n": 20000,
+          "tdc_rows": 61920,
+          "mean_true_time": 27.522102710091243,
+          "residual_quantiles": [
+            0.309636975468785,
+            0.38570764456086337,
+            6.427513227880848,
+            9.552188337294359
+          ],
+          "sector1": {
+            "rows": 31258,
+            "mean": 1.5629,
+            "stderr": 0.05500266760960062
+          },
+          "sector4": {
+            "rows": 30662,
+            "mean": 1.5331,
+            "stderr": 0.0547534027824373
+          }
+        },
+        "event_statistics_vs_gemc2": {
+          "mean_time_difference_ns": -0.022382876063556267,
+          "mean_time_sigma": -0.17508530471128664,
+          "event_bin_chi2_ndf": 0.6694470901273385,
+          "event_covariance_chi2_ndf": 0.7244092458008449,
+          "covariance_ndf": 46,
+          "sector_yield_sigma": {
+            "1": 0.042040936563095786,
+            "4": 0.8776917044094347
+          }
+        }
+      }
+    },
+    "final_histogram_comparisons_with_unchanged_default_thresholds": {
+      "field": [
+        {
+          "histogram": "rich_s1_trailing",
+          "passed": true,
+          "chi2_ndf": 1.11154,
+          "relative_integral_difference": 0.0503806
+        },
+        {
+          "histogram": "rich_s1_leading",
+          "passed": true,
+          "chi2_ndf": 1.15192,
+          "relative_integral_difference": 0.0503548
+        },
+        {
+          "histogram": "rich_s4_trailing",
+          "passed": true,
+          "chi2_ndf": 0.505112,
+          "relative_integral_difference": 0.0185764
+        },
+        {
+          "histogram": "rich_s4_leading",
+          "passed": true,
+          "chi2_ndf": 0.572155,
+          "relative_integral_difference": 0.0182681
+        },
+        {
+          "histogram": "rich_s1_multiplicity",
+          "passed": true,
+          "chi2_ndf": 0.379467,
+          "relative_integral_difference": 0.0
+        },
+        {
+          "histogram": "rich_s4_multiplicity",
+          "passed": true,
+          "chi2_ndf": 0.293152,
+          "relative_integral_difference": 0.0
+        },
+        {
+          "histogram": "rich_true_time",
+          "passed": true,
+          "chi2_ndf": 3.77684,
+          "relative_integral_difference": 0.0347296
+        },
+        {
+          "histogram": "rich_s1_occupancy",
+          "passed": false,
+          "chi2_ndf": 1.28658,
+          "relative_integral_difference": 0.0503677
+        },
+        {
+          "histogram": "rich_s4_occupancy",
+          "passed": true,
+          "chi2_ndf": 1.26266,
+          "relative_integral_difference": 0.0184222
+        },
+        {
+          "histogram": "rich_xy",
+          "passed": true,
+          "chi2_ndf": 0.0863085,
+          "relative_integral_difference": 0.0355706
+        }
+      ],
+      "nofield": [
+        {
+          "histogram": "rich_s1_trailing",
+          "passed": true,
+          "chi2_ndf": 0.1833,
+          "relative_integral_difference": 0.00134105
+        },
+        {
+          "histogram": "rich_s1_leading",
+          "passed": true,
+          "chi2_ndf": 0.104248,
+          "relative_integral_difference": 0.00119929
+        },
+        {
+          "histogram": "rich_s4_trailing",
+          "passed": true,
+          "chi2_ndf": 0.379386,
+          "relative_integral_difference": 0.0442228
+        },
+        {
+          "histogram": "rich_s4_leading",
+          "passed": true,
+          "chi2_ndf": 0.26999,
+          "relative_integral_difference": 0.0445552
+        },
+        {
+          "histogram": "rich_s1_multiplicity",
+          "passed": true,
+          "chi2_ndf": 0.217263,
+          "relative_integral_difference": 0.0
+        },
+        {
+          "histogram": "rich_s4_multiplicity",
+          "passed": true,
+          "chi2_ndf": 0.317036,
+          "relative_integral_difference": 0.0
+        },
+        {
+          "histogram": "rich_true_time",
+          "passed": true,
+          "chi2_ndf": 0.985002,
+          "relative_integral_difference": 0.0226583
+        },
+        {
+          "histogram": "rich_s1_occupancy",
+          "passed": true,
+          "chi2_ndf": 1.17704,
+          "relative_integral_difference": 0.00127015
+        },
+        {
+          "histogram": "rich_s4_occupancy",
+          "passed": true,
+          "chi2_ndf": 1.13169,
+          "relative_integral_difference": 0.0443891
+        },
+        {
+          "histogram": "rich_xy",
+          "passed": true,
+          "chi2_ndf": 0.0677187,
+          "relative_integral_difference": 0.0226583
+        }
+      ]
+    },
+    "remaining_default_diagnostic_flag": {
+      "histogram": "rich_s1_occupancy",
+      "variant": "field",
+      "relative_integral_difference": 0.0503677,
+      "event_based_yield_sigma": 1.1367422684301722
+    },
+    "scratch_artifacts": "/private/tmp/rich-discrepancy-20261029",
+    "checks": [
+      "all three native/CAD/material/optical-surface configurations match GEMC2",
+      "228 STLs remain byte-identical to GEMC2",
+      "field/no-field 20000-event matching-Geant4 and matching-cut simulations completed",
+      "GEMC2 primary replay completed with development Geant4 and with matched Geant4/cuts"
+    ]
+  }
+}

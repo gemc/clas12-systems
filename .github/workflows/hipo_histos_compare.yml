@@ -80,6 +80,8 @@ jobs:
             n_events: 20000
           - system: ft
             n_events: 20000
+          - system: rich
+            n_events: 20000
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -162,7 +164,7 @@ jobs:
             gemc "${{ matrix.system }}.yaml" \
               -n="${{ matrix.n_events }}" \
               -sql="$GITHUB_WORKSPACE/experiments/gemc.sqlite" \
-              "$@"
+              "$@" 2>&1 | tee "$GITHUB_WORKSPACE/${{ matrix.system }}_${variant}.log"
             # The hipo gstreamer writes <filename>.hipo (this system's yaml uses <system>_t0).
             # If the hipo is missing, list what was produced — a duplicate gstreamer output
             # name in the yaml (csv and hipo sharing a filename) can drop the hipo stream.
@@ -195,6 +197,18 @@ jobs:
             gemc3_hipo="$PWD/${{ matrix.system }}_${variant}.hipo"
             out_dir="$GITHUB_WORKSPACE/${{ matrix.system }}_compare_${variant}"
             mkdir -p "$out_dir/plots"
+
+            reference_g4="$(sed -n 's/^geant4: //p' "$RUNNER_TEMP/reference${suffix}.txt")"
+            runtime_g4="$(sed -n 's/.*Geant4 version Name: *\([^ ]*\).*/\1/p' \
+              "${{ matrix.system }}_${variant}.log" | head -n1)"
+            {
+              echo "Reference Geant4: ${reference_g4:-unknown}"
+              echo "GEMC3 Geant4: ${runtime_g4:-unknown}"
+            } | tee "$out_dir/provenance.log"
+            if [[ -z "$reference_g4" || -z "$runtime_g4" || "$reference_g4" != "$runtime_g4" ]]; then
+              echo "::warning::Geant4 versions differ or are unknown; this is not a controlled port comparison."
+              echo "Regenerate both samples with the same Geant4 build." >> "$out_dir/provenance.log"
+            fi
 
             # No --fail-on-diff: a histogram mismatch is reported (see the summary diagnostics)
             # but must not fail the job. hipo-histos exits nonzero only on a genuine error (bad
@@ -269,6 +283,8 @@ jobs:
               echo
               render_diag "$GITHUB_WORKSPACE/${{ matrix.system }}_compare_${variant}/compare.log"
               echo
+              cat "$GITHUB_WORKSPACE/${{ matrix.system }}_compare_${variant}/provenance.log" 2>/dev/null || true
+              echo
               echo "</details>"
               echo
             done
@@ -285,6 +301,8 @@ jobs:
           path: |
             ${{ matrix.system }}_compare_field
             ${{ matrix.system }}_compare_nofield
+            ${{ matrix.system }}_field.log
+            ${{ matrix.system }}_nofield.log
           if-no-files-found: warn
 
       - name: Prepare GEMC3 HIPO release assets
@@ -307,6 +325,8 @@ jobs:
             echo "system: ${{ matrix.system }}"
             echo "n_events: ${{ matrix.n_events }}"
             echo "image: ghcr.io/gemc/g4install:11.4.3-ubuntu-24.04"
+            echo "geant4: $(sed -n 's/.*Geant4 version Name: *\([^ ]*\).*/\1/p' \
+              '${{ matrix.system }}_field.log' | head -n1)"
             echo "reference (field): $field_reference"
             echo "reference (nofield): $nofield_reference"
           } > "${{ matrix.system }}_gemc3.txt"

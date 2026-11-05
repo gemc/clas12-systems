@@ -15,7 +15,7 @@ Optical mirror/Winston-cone volumes are passive: they carry the `htcc_AlMgF2` sk
 
 import math
 
-from pygemc import GVolume
+from pygemc import GVolume, build_cad as publish_cad
 
 from htcc_parameters import load_parameters
 
@@ -164,19 +164,18 @@ CAD_CONES = ("htccMollerConeExt", "htccMollerCone", "htccCone")
 def build_cad(configuration):
     """Publish the three HTCC CAD cones for the variation selected in configuration."""
     zshift_cm = CONFIG_Z_SHIFT[configuration.variation] / 10.0
+    placements = []
     for name in CAD_CONES:
         # 1 mm (0.1 cm) added to the extension to avoid overlap with the Moller cone (GEMC2 gxml).
         zpos_cm = zshift_cm + 0.1 if name == "htccMollerConeExt" else zshift_cm
-        cone = GVolume(name)
-        cone.mother = "root"
-        cone.solid = "CAD"
-        cone.parameters = f"stls/{name}.stl, 1"
-        cone.description = f"HTCC {name} CAD cone"
-        cone.material = "rohacell31"
-        cone.color = "888888"
-        cone.position = f"0*cm, 0*cm, {num(zpos_cm)}*cm"
-        cone.rotations = ["0*deg, 180*deg, 0*deg"]
-        cone.publish_passive(configuration)
+        placements.append({
+            "name": name,
+            "description": f"HTCC {name} CAD cone",
+            "position": f"0*cm, 0*cm, {num(zpos_cm)}*cm",
+        })
+    publish_cad(configuration, placements, cad_dir="stls", passive=True, defaults={
+        "material": "rohacell31", "color": "888888", "rotation": "0*deg, 180*deg, 0*deg",
+    })
 
 
 # ---------------------------------------------------------------------------

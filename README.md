@@ -67,6 +67,7 @@ This repository is under active migration from [`gemc/clas12Tags`](https://githu
 | `ftof`  | geometry and plugin       | Uses coatjava as geometry source                    |
 | `ltcc`  | geometry and plugin       | Native and CAD geometry with optical surfaces       |
 | `magnets` | passive geometry      | Upcoming in the next release: solenoid and all CAD |
+| `rich` | geometry and plugin | Upcoming in the next release: original CAD and optical digitization |
 | `pcal`  | geometry and shared plugin | Uses coatjava and the shared `ecal` plugin         |
 
 
@@ -101,6 +102,10 @@ The [`gemc/pygemc`](https://github.com/gemc/pygemc) repository defines the Pytho
 ## Geometry Workflow
 
 Each detector system is self-contained under `geometry_src/<system>`.
+
+Upcoming in the next release: [RICH](geometry_src/rich/README.md) imports all three configurations, native
+PMTs and spherical mirrors, and 228 unchanged CAD meshes. It includes optical aerogel properties, the
+H8500/H12700 electronics plugin, geometry comparison CI, and field/no-field HIPO reference comparisons.
 
 Upcoming in the next release: every detector stores SQLite geometry, materials, and optical mirrors under
 `variation=default`, selected by run number. Labels in each detector's `variations.py` choose the generation
@@ -255,6 +260,25 @@ The helper scripts are:
 
 Do not remove an existing coatjava installation unless the reset flag is explicitly requested.
 
+Upcoming in the next release: configure verifies that the installed `lib/clas/coat-libs*.jar` exists.
+A source checkout left by a failed build is reported as incomplete rather than already installed. Inspect
+`build_coatjava.log` for the build failure before retrying with `-r`. Reset also works with macOS Bash 3.2
+when no top-level JAR copies exist. Maven TLS certificate failures require a working Java trust store;
+resetting the checkout does not resolve them.
+
+Upcoming in the next release: on macOS with Maven using JDK 23 or newer, the installer uses the system
+root-certificate keychain for Maven HTTPS connections. This resolves JLab certificate-chain failures when
+the required CA is trusted by macOS but missing from the JDK's bundled CA store. TLS verification remains
+enabled. Explicit trust-store settings in `MAVEN_OPTS`, `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, or the
+checkout's `.mvn/jvm.config` take precedence; older JDKs and other operating systems retain their defaults.
+See Oracle's
+[Apple security provider][coatjava-apple-ca] and [JSSE trust-store settings][coatjava-jsse-ca].
+
+[coatjava-apple-ca]:
+  https://docs.oracle.com/en/java/javase/25/security/oracle-providers.html
+[coatjava-jsse-ca]:
+  https://docs.oracle.com/en/java/javase/25/security/java-secure-socket-extension-jsse-reference-guide.html
+
 <br/>
 
 ## Build And Test
@@ -297,6 +321,15 @@ testing so the executable has its required runtime directory layout.
 
 To reuse an existing GEMC install instead of building it, pass `-Duse-gemc-location=<dir>` (or put its `gemc`
 binary on `PATH`).
+
+An installed GEMC takes precedence even when `subprojects/gemc` is a symlink to a local source checkout.
+In that configuration, rebuilding CLAS12 does not rebuild the core. To include core changes, build and
+install the owning GEMC repository first, then rebuild CLAS12. For the sibling `../src` checkout:
+
+```shell
+meson compile -C ../src/build
+meson install -C ../src/build
+```
 
 Use these independent options to reuse existing library installations and magnetic field maps. The three
 library options and configured field-plugin default are upcoming in the next release.

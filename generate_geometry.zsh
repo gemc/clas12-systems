@@ -13,7 +13,7 @@ experiments directory.
 Options:
   -f, --factory FACTORY   Output factory: sqlite (default) or ascii.
   -s, --systems SYSTEMS   Space- or comma-separated systems.
-                          Default: beamline dc ft ftof ec htcc ltcc magnets pcal
+                          Default: beamline dc ec ft ftof htcc ltcc magnets pcal rich
   -p, --prefix PREFIX     Installation prefix. Defaults to the prefix configured
                           in build/.
   --no-install            Generate experiments/ without installing it.
@@ -29,7 +29,7 @@ EOF
 }
 
 factory=sqlite
-systems=(beamline dc ft ftof ec htcc ltcc magnets pcal)
+systems=(beamline dc ec ft ftof htcc ltcc magnets pcal rich)
 prefix=
 install_experiments=1
 
@@ -41,6 +41,7 @@ typeset -A stl_directories=(
 	htcc stls
 	magnets stls
 	dc cad
+	rich stls
 )
 
 while (( $# > 0 )); do

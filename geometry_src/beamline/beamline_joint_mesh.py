@@ -162,6 +162,30 @@ def retessellate_upper_cap(meshes):
     return meshes
 
 
+def smooth_moller_tip_wall(meshes):
+    """Retessellate the FT-facing cone tip wall. The source CAD samples this slender conical tube with
+    long axial triangles that render as a faceted seam near the Forward Tagger. Isotropic remeshing of
+    the outer wall only (centroid z > 640 mm, outward-radial faces outside the bore), constrained to
+    stay within 0.01 mm of the cone surface, replaces them with uniform triangles while leaving the
+    bore, the retessellated end face, and the cone body untouched. The selection boundary is preserved,
+    so the result welds back without seams."""
+    mesh = meshes.current_mesh()
+    v, f = mesh.vertex_matrix(), mesh.face_matrix()
+    t = v[f]
+    centroid = t.mean(axis=1)
+    normals = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])
+    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    cr = np.hypot(centroid[:, 0], centroid[:, 1])
+    wall = (centroid[:, 2] > 640) & (cr > 37) & ((normals[:, 0]*centroid[:, 0]+normals[:, 1]*centroid[:, 1])/cr > 0.3)
+    meshes = ml.MeshSet()
+    meshes.add_mesh(ml.Mesh(v, f, f_scalar_array=wall.astype(float)))
+    meshes.compute_selection_by_condition_per_face(condselect="fq > 0.5")
+    meshes.meshing_isotropic_explicit_remeshing(iterations=12, targetlen=ml.PureValue(7.0),
+        selectedonly=True, checksurfdist=True, maxsurfdist=ml.PureValue(0.01))
+    meshes.meshing_re_orient_faces_coherently()
+    return meshes
+
+
 def build_joint_clearance(source, output, reference_output=None):
     from build_cad_meshes import inventory, sharp_face_quality
 
@@ -260,6 +284,7 @@ def build_joint_clearance(source, output, reference_output=None):
             clean(meshes, 1e-4)
             if name == "moller_cone":
                 meshes = retessellate_upper_cap(meshes)
+                meshes = smooth_moller_tip_wall(meshes)
             meshes.save_current_mesh(str(result))
             canonical_stl(result)
             after = inventory(result)

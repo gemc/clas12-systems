@@ -147,15 +147,12 @@ void GField_Clas12BinFactory::GetFieldValue(const double x[3], G4double* bfield)
 		return;
 	}
 
-	// cMag expects coordinates in cm, in the map frame (origin-subtracted).
-	const double rpoint[3] = {
-		(x[0] - mapOrigin[0]) / cm,
-		(x[1] - mapOrigin[1]) / cm,
-		(x[2] - mapOrigin[2]) / cm
-	};
+	// Transform the lab query into the map frame before passing it to cMag.
+	double rpoint[3] = {x[0] - mapOrigin[0], x[1] - mapOrigin[1], x[2] - mapOrigin[2]};
+	RotatePointToMap(rpoint);
 
-	// Composite field: torus first, solenoid second (matches clas12Tags ordering).
-	getCompositeFieldValue(combinedValuePtr, rpoint[0], rpoint[1], rpoint[2], torusPtr, solenoidPtr);
+	// cMag takes coordinates in cm, with torus first and solenoid second.
+	getCompositeFieldValue(combinedValuePtr, rpoint[0] / cm, rpoint[1] / cm, rpoint[2] / cm, torusPtr, solenoidPtr);
 
 	bfield[0] = combinedValuePtr->b1 * kilogauss;
 	bfield[1] = combinedValuePtr->b2 * kilogauss;
@@ -169,8 +166,31 @@ void GField_Clas12BinFactory::GetFieldValue(const double x[3], G4double* bfield)
 }
 
 
+void GField_Clas12BinFactory::RotatePointToMap(double* point) const {
+	// Undo RotateField in reverse axis order, using the opposite angle on each axis.
+	if (mapRotation[2] != 0) {
+		const double x = point[0] * cosGamma - point[1] * sinGamma;
+		const double y = point[0] * sinGamma + point[1] * cosGamma;
+		point[0] = x;
+		point[1] = y;
+	}
+	if (mapRotation[1] != 0) {
+		const double x =  point[0] * cosBeta + point[2] * sinBeta;
+		const double z = -point[0] * sinBeta + point[2] * cosBeta;
+		point[0] = x;
+		point[2] = z;
+	}
+	if (mapRotation[0] != 0) {
+		const double y = point[1] * cosAlpha - point[2] * sinAlpha;
+		const double z = point[1] * sinAlpha + point[2] * cosAlpha;
+		point[1] = y;
+		point[2] = z;
+	}
+}
+
+
 void GField_Clas12BinFactory::RotateField(double* bfield) const {
-	// Rotate the field axes, not the point: each rotation is the inverse of the point rotation.
+	// Rotate the sampled field vector back into lab axes.
 	if (mapRotation[0] != 0) {
 		const double yPrime =  bfield[1] * cosAlpha + bfield[2] * sinAlpha;
 		const double zPrime = -bfield[1] * sinAlpha + bfield[2] * cosAlpha;

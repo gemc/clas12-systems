@@ -32,7 +32,8 @@ extern "C" {
  * - `solenoid_vx/vy/vz` : solenoid map displacement (Geant4 length units, default 0).
  * - `torus_vx/vy/vz`    : torus map displacement (Geant4 length units, default 0).
  * - `vx/vy/vz`        : overall map origin subtracted before lookup (Geant4 length units, default 0).
- * - `rx/ry/rz`        : overall map rotation (Geant4 angle units, default 0).
+ * - `rx/ry/rz`        : rotate the composite map and its vectors about `vx/vy/vz`
+ *                       (Geant4 angle units, default 0).
  * - `interpolation`   : `linear` (interpolated) or `none` (nearest neighbour). Default `linear`.
  *
  * Units: cMag map coordinates are in cm and field values in kilogauss; both are converted to
@@ -67,7 +68,8 @@ private:
 	double sinBeta  = 0.0, cosBeta  = 1.0; // about Y
 	double sinGamma = 0.0, cosGamma = 1.0; // about Z
 
-	// Rotate the field vector (not the point): each rotation is the inverse of the point rotation.
+	// Inverse transformations for the lab query and the sampled map vector.
+	void RotatePointToMap(double* point) const;
 	void RotateField(double* bfield) const;
 
 	// Convenience parameter accessors with defaults (the generic node only guarantees name/type).

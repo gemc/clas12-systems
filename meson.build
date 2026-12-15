@@ -221,6 +221,15 @@ else
     gemc_test_path = gemc_exe.full_path()
 endif
 
+test(
+    'clas12_binary_map_rotation', python_exe,
+    args : [files('plugins/field/check_map_rotation.py'), gemc_test_path, meson.project_build_root()],
+    depends : gemc_test_depends,
+    env : test_env,
+    suite : ['clas12', 'gemc'],
+    timeout : 60,
+)
+
 foreach sys : clas12_systems
     test(
         'gemc_' + sys,

@@ -106,6 +106,14 @@ test(
     env : test_env,
 )
 
+test(
+    'ec_sqlite_refresh', python_exe,
+    args : files('scripts/test_ec_sqlite_refresh.py'),
+    suite : 'clas12',
+    timeout : 60,
+    env : test_env,
+)
+
 # pygemc registers its own install hook, including when GEMC is already installed.
 
 # Register geometry_src/ in the venv via a .pth file so every detector script

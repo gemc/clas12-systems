@@ -1,6 +1,8 @@
 """Shared helpers and constants for CLAS12 detector geometry."""
 
+from contextlib import closing
 from pathlib import Path
+import sqlite3
 
 CUSTOM_VARIATION_BLOCK_SIZE = 100
 
@@ -52,3 +54,49 @@ def index_detector_banks_by_run(*configurations):
                 if ambiguous:
                     raise ValueError(f"{configuration.system} {table} needs distinct run keys: {ambiguous}")
                 db.execute(f"UPDATE {table} SET variation='default' WHERE experiment=? AND system=?", key)
+
+
+def replace_sqlite_detector_banks(configuration, destination):
+    """Publish fully built detector banks in one transaction."""
+    staged = configuration.sqlitedb
+    key = (configuration.experiment, configuration.system)
+    bank_key = {"experiment", "system"}
+
+    def identifier(name):
+        return '"' + name.replace('"', '""') + '"'
+
+    with closing(sqlite3.connect(destination)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        for table in ("geometry", "materials", "mirrors"):
+            source_columns = {
+                row[1]: row[2] for row in staged.execute(f"PRAGMA table_info({table})")
+            }
+            columns = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+            if not columns:
+                schema, = staged.execute(
+                    "SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)
+                ).fetchone()
+                db.execute(schema)
+                columns = set(source_columns)
+
+            # Apply the publisher's new columns inside the replacement transaction.
+            staged_bank = bank_key <= source_columns.keys()
+            if staged_bank:
+                for name, column_type in source_columns.items():
+                    if name not in columns:
+                        db.execute(
+                            f"ALTER TABLE {table} ADD COLUMN {identifier(name)} {identifier(column_type)}"
+                        )
+                        columns.add(name)
+
+            if bank_key <= columns:
+                db.execute(f"DELETE FROM {table} WHERE experiment=? AND system=?", key)
+
+            if staged_bank:
+                names = [identifier(name) for name in source_columns if name != "id"]
+                fields = ", ".join(names)
+                placeholders = ", ".join("?" for _ in names)
+                rows = staged.execute(
+                    f"SELECT {fields} FROM {table} WHERE experiment=? AND system=? ORDER BY id", key
+                )
+                db.executemany(f"INSERT INTO {table} ({fields}) VALUES ({placeholders})", rows)
